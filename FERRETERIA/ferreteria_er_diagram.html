@@ -1,0 +1,258 @@
+
+<div id="erd" style="padding:1rem 0"></div>
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: '"Anthropic Sans", sans-serif',
+  themeVariables: {
+    darkMode: dark,
+    fontSize: '13px',
+    fontFamily: '"Anthropic Sans", sans-serif',
+    lineColor: dark ? '#9c9a92' : '#73726c',
+    textColor: dark ? '#c2c0b6' : '#3d3d3a',
+  },
+});
+const diagram = `erDiagram
+  TIPO_USUARIO {
+    int ID_TipoUsuario PK
+    char tipo
+  }
+  TIPO_EMPLEADO {
+    int ID_TipoEmpleado PK
+    char tipo
+  }
+  TIPO_PERSONA {
+    int id_tipo_persona PK
+    varchar tipo
+  }
+  PERSONA {
+    int ID_Persona PK
+    char nombre
+    char correo
+    char curp
+    char tipoPersona
+  }
+  TELEFONOS {
+    int id_telefono PK
+    int ID_Persona FK
+    varchar numero
+    enum tipo
+  }
+  DIRECCIONES {
+    int id_direccion PK
+    int ID_Persona FK
+    varchar calle
+    varchar colonia
+    varchar municipio
+    char cp
+  }
+  USUARIOS {
+    int ID_Usuario PK
+    int ID_Persona FK
+    int tipoUsuarioID FK
+    char usuario
+    char contrasena
+  }
+  EMPLEADOS {
+    int ID_Empleado PK
+    int usuarioID FK
+    int tipoEmpleadoID FK
+    int personalID FK
+    date fecha_ingreso
+    decimal salario
+  }
+  CLIENTES {
+    int id_cliente PK
+    int ID_Persona FK
+    varchar rfc
+    enum tipo_cliente
+    tinyint credito_activo
+    decimal limite_credito
+  }
+  PROVEEDORES {
+    int ID_Proveedor PK
+    int personalID FK
+    char TipoPersona
+    varchar rfc
+    varchar empresa
+  }
+  Marcas {
+    int id_marca PK
+    varchar nombre
+  }
+  Categorias {
+    int id_categoria PK
+    int padre_id FK
+    varchar nombre
+  }
+  Unidades_Medida {
+    int id_unidad PK
+    varchar nombre
+    varchar abreviacion
+  }
+  Ubicaciones {
+    int id_ubicacion PK
+    varchar nombre
+  }
+  Metodos_Pago {
+    int id_metodo PK
+    varchar nombre
+  }
+  Productos {
+    int id_producto PK
+    int categoria_id FK
+    int id_marca FK
+    int id_unidad FK
+    varchar sku
+    varchar nombre
+    decimal precio_menudeo
+    decimal precio_mayoreo
+    decimal costo
+    int stock_minimo
+    enum estado
+  }
+  Inventario {
+    int id_inventario PK
+    int id_producto FK
+    int id_ubicacion FK
+    int cantidad
+  }
+  Movimientos_Inventario {
+    int id_movimiento PK
+    int id_producto FK
+    int id_ubicacion FK
+    int ID_Empleado FK
+    enum tipo_movimiento
+    int cantidad
+    int cantidad_antes
+    int cantidad_despues
+  }
+  COMPRAS {
+    int id_compra PK
+    int ID_Proveedor FK
+    int ID_Empleado FK
+    varchar folio
+    date fecha
+    decimal total
+    enum estatus
+  }
+  Compras_Detalle {
+    int id_detalle PK
+    int id_compra FK
+    int id_producto FK
+    int cantidad
+    decimal costo_unitario
+    decimal subtotal
+  }
+  VENTAS {
+    int id_venta PK
+    int id_cliente FK
+    int ID_Empleado FK
+    int id_metodo FK
+    varchar folio
+    date fecha
+    time hora
+    decimal subtotal
+    decimal total
+    enum tipo_venta
+    enum estatus
+  }
+  Ventas_Detalle {
+    int id_detalle PK
+    int id_venta FK
+    int id_producto FK
+    int cantidad
+    decimal precio_unitario
+    decimal subtotal
+  }
+  DEVOLUCIONES {
+    int id_devolucion PK
+    int id_venta FK
+    int ID_Empleado FK
+    text motivo
+    date fecha
+    decimal total_devuelto
+    enum estatus
+  }
+  Devoluciones_Detalle {
+    int id_detalle PK
+    int id_devolucion FK
+    int id_producto FK
+    int cantidad
+    decimal subtotal
+  }
+  Cortes_Caja {
+    int id_corte PK
+    int ID_Empleado FK
+    datetime fecha_apertura
+    datetime fecha_cierre
+    decimal fondo_inicial
+    decimal total_ventas
+    decimal diferencia
+  }
+
+  TIPO_USUARIO ||--o{ USUARIOS : "tipo"
+  TIPO_EMPLEADO ||--o{ EMPLEADOS : "tipo"
+  PERSONA ||--o{ TELEFONOS : "tiene"
+  PERSONA ||--o{ DIRECCIONES : "tiene"
+  PERSONA ||--|| USUARIOS : "accede"
+  PERSONA ||--|| CLIENTES : "es"
+  PERSONA ||--|| PROVEEDORES : "es"
+  PERSONA ||--|| EMPLEADOS : "es"
+  USUARIOS ||--|| EMPLEADOS : "vinculado"
+  EMPLEADOS ||--o{ VENTAS : "realiza"
+  EMPLEADOS ||--o{ COMPRAS : "registra"
+  EMPLEADOS ||--o{ DEVOLUCIONES : "procesa"
+  EMPLEADOS ||--o{ Movimientos_Inventario : "genera"
+  EMPLEADOS ||--o{ Cortes_Caja : "abre"
+  CLIENTES ||--o{ VENTAS : "compra"
+  PROVEEDORES ||--o{ COMPRAS : "suministra"
+  Categorias ||--o{ Categorias : "padre"
+  Categorias ||--o{ Productos : "clasifica"
+  Marcas ||--o{ Productos : "marca"
+  Unidades_Medida ||--o{ Productos : "unidad"
+  Productos ||--o{ Inventario : "stock"
+  Productos ||--o{ Ventas_Detalle : "incluido"
+  Productos ||--o{ Compras_Detalle : "incluido"
+  Productos ||--o{ Movimientos_Inventario : "mueve"
+  Productos ||--o{ Devoluciones_Detalle : "devuelto"
+  Ubicaciones ||--o{ Inventario : "almacena"
+  Ubicaciones ||--o{ Movimientos_Inventario : "ubicacion"
+  Metodos_Pago ||--o{ VENTAS : "pagado con"
+  VENTAS ||--o{ Ventas_Detalle : "contiene"
+  VENTAS ||--o{ DEVOLUCIONES : "origen"
+  COMPRAS ||--o{ Compras_Detalle : "contiene"
+  DEVOLUCIONES ||--o{ Devoluciones_Detalle : "contiene"
+`;
+
+const { svg } = await mermaid.render('erd-svg', diagram);
+document.getElementById('erd').innerHTML = svg;
+
+document.querySelectorAll('#erd svg .node').forEach(node => {
+  const firstPath = node.querySelector('path[d]');
+  if (!firstPath) return;
+  const d = firstPath.getAttribute('d');
+  const nums = d.match(/-?[\d.]+/g)?.map(Number);
+  if (!nums || nums.length < 8) return;
+  const xs = [nums[0], nums[2], nums[4], nums[6]];
+  const ys = [nums[1], nums[3], nums[5], nums[7]];
+  const x = Math.min(...xs), y = Math.min(...ys);
+  const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  rect.setAttribute('x', x); rect.setAttribute('y', y);
+  rect.setAttribute('width', w); rect.setAttribute('height', h);
+  rect.setAttribute('rx', '8');
+  for (const a of ['fill', 'stroke', 'stroke-width', 'class', 'style']) {
+    if (firstPath.hasAttribute(a)) rect.setAttribute(a, firstPath.getAttribute(a));
+  }
+  firstPath.replaceWith(rect);
+});
+
+document.querySelectorAll('#erd svg .row-rect-odd path, #erd svg .row-rect-even path').forEach(p => {
+  p.setAttribute('stroke', 'none');
+});
+</script>
